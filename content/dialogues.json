@@ -1,0 +1,353 @@
+{
+  "dialogues": {
+    "d_blackboard": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "旁白",
+          "text": "黑板上的值日表被擦过又重写。你的名字下面，多了一个被划掉的名字：林晚。背面还有几行字。",
+          "options": [
+            {
+              "text": "记下名字，查看背面",
+              "condition": { "type": "not", "condition": { "type": "hasItem", "id": "duty_sheet" } },
+              "effects": [
+                { "type": "addItem", "id": "duty_sheet" },
+                { "type": "addStat", "key": "insight", "value": 1 }
+              ],
+              "next": "n2"
+            },
+            {
+              "text": "（已经查看过规则）",
+              "condition": { "type": "hasItem", "id": "duty_sheet" },
+              "next": "n2"
+            },
+            {
+              "text": "擦掉那个被划掉的名字",
+              "effects": [{ "type": "setEnding", "id": "bad_erased" }],
+              "next": "end_bad_erased"
+            },
+            { "text": "先不管", "next": null }
+          ]
+        },
+        "n2": {
+          "speaker": "旁白",
+          "text": "背面写着三条规则：一、广播念到名字时，不要应答。二、不要坐最后一排靠窗的空位。三、被划掉的名字，不要擦，也不要念出来。",
+          "options": [{ "text": "记住规则", "next": null }]
+        },
+        "end_bad_erased": {
+          "speaker": "结局",
+          "text": "你擦掉了那个名字。粉笔灰落下的瞬间，黑板上重新浮现出一行字：「林晚 林晚 林晚 林晚……」字迹越擦越多，爬满了整块黑板。",
+          "options": [{ "text": "（结束）", "next": null }]
+        }
+      }
+    },
+    "d_podium": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "旁白",
+          "text": "点名册今天写着「缺席：1人」。你数了数班级人数，对不上。",
+          "options": [
+            {
+              "text": "合上点名册",
+              "condition": { "type": "not", "condition": { "type": "hasItem", "id": "roll_book" } },
+              "effects": [
+                { "type": "addItem", "id": "roll_book" },
+                { "type": "addStat", "key": "insight", "value": 1 }
+              ],
+              "next": null
+            },
+            {
+              "text": "（已经记录过了）",
+              "condition": { "type": "hasItem", "id": "roll_book" },
+              "next": null
+            },
+            { "text": "在教室里再找找", "next": null }
+          ]
+        }
+      }
+    },
+    "d_window": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "旁白",
+          "text": "拉开窗帘，走廊灯全灭。玻璃内侧有一个手印，像是从里面按上去的。",
+          "options": [
+            {
+              "text": "后退一步，记下手印",
+              "condition": { "type": "not", "condition": { "type": "hasItem", "id": "handprint" } },
+              "effects": [
+                { "type": "addItem", "id": "handprint" },
+                { "type": "addStat", "key": "insight", "value": 1 }
+              ],
+              "next": null
+            },
+            {
+              "text": "（已经记录过了）",
+              "condition": { "type": "hasItem", "id": "handprint" },
+              "next": null
+            },
+            { "text": "假装没看见", "next": null }
+          ]
+        }
+      }
+    },
+    "d_door": {
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "speaker": "旁白",
+          "text": "门锁着。走廊广播在念一串名字。",
+          "options": [
+            { "text": "继续听", "next": "n2" },
+            { "text": "试着开门", "next": "n3" }
+          ]
+        },
+        "n2": {
+          "speaker": "广播",
+          "text": "……林晚。广播念到了林晚的名字，然后是短暂的沉默。",
+          "options": [
+            {
+              "text": "应答：「我在。」",
+              "effects": [{ "type": "setEnding", "id": "bad_answered" }],
+              "next": "end_bad_answered"
+            },
+            {
+              "text": "保持沉默",
+              "condition": { "type": "not", "condition": { "type": "hasFlag", "key": "silent_ok" } },
+              "effects": [
+                { "type": "addFlag", "key": "silent_ok" },
+                { "type": "addItem", "id": "broadcast" },
+                { "type": "addStat", "key": "insight", "value": 1 }
+              ],
+              "next": "n4"
+            },
+            {
+              "text": "（已经保持沉默了）",
+              "condition": { "type": "hasFlag", "key": "silent_ok" },
+              "next": "n4"
+            }
+          ]
+        },
+        "n3": {
+          "speaker": "旁白",
+          "text": "门把手很凉，纹丝不动。广播还在响。",
+          "options": [
+            { "text": "继续听广播", "next": "n2" },
+            { "text": "算了", "next": null }
+          ]
+        },
+        "n4": {
+          "speaker": "旁白",
+          "text": "广播停了。门外安静下来。",
+          "options": [{ "text": "退后", "next": null }]
+        },
+        "end_bad_answered": {
+          "speaker": "结局",
+          "text": "你应了一声。广播停顿了一秒，然后开始念你的名字。一遍，又一遍。门外的走廊灯一盏一盏亮起来。",
+          "options": [{ "text": "（结束）", "next": null }]
+        }
+      }
+    },
+    "d_desk": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "speaker": "旁白",
+          "text": "后排靠窗的课桌。抽屉夹层里压着一张学生证。",
+          "options": [
+            {
+              "text": "直接用手去拿",
+              "condition": { "type": "not", "condition": { "type": "hasItem", "id": "student_id" } },
+              "effects": [{ "type": "setEnding", "id": "bad_taken" }],
+              "next": "end_bad_taken"
+            },
+            {
+              "text": "坐上空位等一会儿",
+              "condition": { "type": "not", "condition": { "type": "hasItem", "id": "student_id" } },
+              "effects": [{ "type": "setEnding", "id": "bad_sat" }],
+              "next": "end_bad_sat"
+            },
+            {
+              "text": "用点名册垫着夹出来",
+              "condition": {
+                "type": "allOf",
+                "conditions": [
+                  { "type": "hasItem", "id": "duty_sheet" },
+                  { "type": "hasItem", "id": "roll_book" },
+                  { "type": "hasItem", "id": "handprint" },
+                  { "type": "hasFlag", "key": "silent_ok" },
+                  { "type": "hasFlag", "key": "knows_desk_rule" },
+                  { "type": "statGte", "key": "insight", "value": 3 },
+                  { "type": "not", "condition": { "type": "hasItem", "id": "student_id" } }
+                ]
+              },
+              "effects": [{ "type": "addItem", "id": "student_id" }],
+              "next": "n_got"
+            },
+            { "text": "先看看别的", "next": null },
+            {
+              "text": "（已拿到学生证）",
+              "condition": { "type": "hasItem", "id": "student_id" },
+              "next": "n_done"
+            }
+          ]
+        },
+        "n_got": {
+          "speaker": "旁白",
+          "text": "你垫着点名册，把学生证夹了出来。姓名：林晚。日期是去年。",
+          "options": [{ "text": "收好", "next": null }]
+        },
+        "n_done": {
+          "speaker": "旁白",
+          "text": "学生证已经在你手里了。",
+          "options": [{ "text": "离开", "next": null }]
+        },
+        "end_bad_taken": {
+          "speaker": "结局",
+          "text": "你的手指碰到学生证的瞬间，玻璃内侧多了一个新的手印。它和你的一样大。",
+          "options": [{ "text": "（结束）", "next": null }]
+        },
+        "end_bad_sat": {
+          "speaker": "结局",
+          "text": "你坐上了那个空位。椅子微微下陷。然后你发现，自己站不起来了。课桌抽屉里传来翻动的声音。",
+          "options": [{ "text": "（结束）", "next": null }]
+        }
+      }
+    },
+    "d_linwan": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "speaker": "林晚",
+          "text": "……你也留下来了？",
+          "options": [
+            { "text": "你是谁？", "next": "who" },
+            { "text": "门怎么打不开？", "next": "door" },
+            { "text": "你为什么不走？", "next": "stay_reason" },
+            {
+              "text": "后排靠窗的座位是谁的？",
+              "effects": [{ "type": "addFlag", "key": "knows_desk_rule" }],
+              "next": "desk_question"
+            },
+            {
+              "text": "这是你的学生证吗？",
+              "condition": { "type": "hasItem", "id": "student_id" },
+              "next": "key_choice"
+            },
+            { "text": "（离开）", "next": null }
+          ]
+        },
+        "who": {
+          "speaker": "林晚",
+          "text": "我叫林晚。今天的值日生。",
+          "options": [
+            {
+              "text": "值日表上只有我的名字。",
+              "condition": { "type": "hasItem", "id": "duty_sheet" },
+              "effects": [{ "type": "addFlag", "key": "suspicious" }],
+              "next": "lie"
+            },
+            { "text": "那你为什么还不走？", "next": "stay_reason" },
+            { "text": "（回到对话）", "next": "start" }
+          ]
+        },
+        "lie": {
+          "speaker": "林晚",
+          "text": "……是吗。可能我记错了。",
+          "options": [{ "text": "（回到对话）", "next": "start" }]
+        },
+        "door": {
+          "speaker": "林晚",
+          "text": "门一直没开。我试过了。",
+          "options": [
+            { "text": "外面有广播声。", "next": "broadcast_reaction" },
+            { "text": "（回到对话）", "next": "start" }
+          ]
+        },
+        "broadcast_reaction": {
+          "speaker": "林晚",
+          "text": "……你也听见了？",
+          "options": [{ "text": "（回到对话）", "next": "start" }]
+        },
+        "stay_reason": {
+          "speaker": "林晚",
+          "text": "我在等人。等一个……愿意替我值日的人。",
+          "options": [{ "text": "（回到对话）", "next": "start" }]
+        },
+        "desk_question": {
+          "speaker": "林晚",
+          "text": "别坐那里。也别直接拿抽屉里的东西。",
+          "options": [{ "text": "（回到对话）", "next": "start" }]
+        },
+        "key_choice": {
+          "speaker": "林晚",
+          "text": "……你找到了。",
+          "options": [
+            {
+              "text": "把学生证还给她",
+              "effects": [{ "type": "setEnding", "id": "escape" }],
+              "next": "end_escape"
+            },
+            {
+              "text": "「你不是今天的学生。」——出示学生证和值日表",
+              "condition": {
+                "type": "allOf",
+                "conditions": [
+                  { "type": "hasItem", "id": "duty_sheet" },
+                  { "type": "hasItem", "id": "roll_book" },
+                  { "type": "hasFlag", "key": "suspicious" }
+                ]
+              },
+              "effects": [{ "type": "setEnding", "id": "stay" }],
+              "next": "end_stay"
+            },
+            {
+              "text": "「你不是今天的学生。」",
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "allOf",
+                  "conditions": [
+                    { "type": "hasItem", "id": "duty_sheet" },
+                    { "type": "hasItem", "id": "roll_book" },
+                    { "type": "hasFlag", "key": "suspicious" }
+                  ]
+                }
+              },
+              "effects": [{ "type": "setEnding", "id": "bad_accused" }],
+              "next": "end_bad_accused"
+            },
+            {
+              "text": "我替你值日",
+              "effects": [{ "type": "setEnding", "id": "bad_replaced" }],
+              "next": "end_bad_replaced"
+            },
+            { "text": "（再想想）", "next": "start" }
+          ]
+        },
+        "end_escape": {
+          "speaker": "结局",
+          "text": "她接过学生证，笑了一下。门开了。你走出教室，回头看，教室空了。点名册上你的名字后面写着「值日：未完成」。",
+          "options": [{ "text": "（结束）", "next": null }]
+        },
+        "end_stay": {
+          "speaker": "结局",
+          "text": "你出示了学生证和值日表。她沉默了很久，然后说：「……原来我已经不在了。」灯灭。再亮起时，教室空了。广播里念的不再是你的名字。",
+          "options": [{ "text": "（结束）", "next": null }]
+        },
+        "end_bad_accused": {
+          "speaker": "结局",
+          "text": "「你不是今天的学生。」你说。她歪了歪头：「你怎么证明？」灯灭了。广播开始念你的名字。",
+          "options": [{ "text": "（结束）", "next": null }]
+        },
+        "end_bad_replaced": {
+          "speaker": "结局",
+          "text": "「我替你值日。」你说。她笑了：「好。」她站起来，把位置让给你。你坐下之后，才想起值日表上从来没有她的名字。",
+          "options": [{ "text": "（结束）", "next": null }]
+        }
+      }
+    }
+  }
+}
