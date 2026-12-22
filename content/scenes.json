@@ -1,0 +1,17 @@
+{
+  "scenes": [
+    {
+      "id": "classroom",
+      "name": "高二三班教室",
+      "background": "/assets/classroom_night.svg",
+      "hotspots": [
+        { "id": "blackboard", "label": "黑板", "x": 50, "y": 18, "dialogueId": "d_blackboard" },
+        { "id": "podium", "label": "讲台", "x": 50, "y": 60, "dialogueId": "d_podium" },
+        { "id": "desk", "label": "后排课桌", "x": 75, "y": 72, "dialogueId": "d_desk" },
+        { "id": "window", "label": "窗户", "x": 18, "y": 45, "dialogueId": "d_window" },
+        { "id": "door", "label": "教室门", "x": 88, "y": 55, "dialogueId": "d_door" },
+        { "id": "linwan", "label": "林晚", "x": 60, "y": 78, "dialogueId": "d_linwan" }
+      ]
+    }
+  ]
+}
