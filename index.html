@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>深夜便利店</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#111;color:#eee;font-family:system-ui,sans-serif}
+  #app{max-width:480px;margin:0 auto;padding:16px;min-height:100%;display:flex;flex-direction:column}
+  h1{font-size:20px;margin-bottom:12px}
+  #stats{font-size:14px;color:#9c9;margin-bottom:8px}
+  #text{flex:1;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-y:auto;
+        padding:12px;background:#1c1c1c;border-radius:8px;margin-bottom:12px;min-height:160px}
+  button{display:block;width:100%;padding:14px;margin-bottom:10px;font-size:16px;
+         background:#2a6;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  #menu button{background:#444}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>深夜便利店</h1>
+  <div id="stats"></div>
+  <div id="text"></div>
+  <div id="choices"></div>
+  <div id="menu">
+    <button onclick="startGame()">开始游戏</button>
+    <button id="contBtn" onclick="continueGame()">继续游戏</button>
+  </div>
+</div>
+<script>
+const story = {
+  start: {
+    text: "凌晨两点，你正在值夜班。\n\n门铃响了，一个穿雨衣的顾客走了进来，脸上没有表情。",
+    choices: [
+      { text: "打招呼", next: "greet" },
+      { text: "假装没看见", next: "ignore" }
+    ]
+  },
+  greet: {
+    text: "「欢迎光临。」\n\n顾客缓缓转头看向你，声音沙哑：「你这里……卖不卖记忆？」",
+    choices: [
+      { text: "「不卖。」", next: "refuse" },
+      { text: "「多少钱？」", next: "deal" }
+    ]
+  },
+  ignore: {
+    text: "你低头看手机。\n\n顾客站到柜台前，一动不动。过了很久，你抬头，发现他正盯着你。",
+    choices: [{ text: "「请问需要什么？」", next: "greet" }]
+  },
+  refuse: {
+    text: "顾客点点头，转身离开。\n\n第二天，你发现自己想不起昨晚发生了什么。",
+    choices: [{ text: "结束", next: "ending_safe" }]
+  },
+  deal: {
+    text: "顾客掏出一枚硬币放在柜台上。\n\n「一枚硬币，买你一个秘密。」",
+    choices: [
+      { text: "说出秘密", next: "ending_trade", effect: { sanity: -5 } },
+      { text: "拒绝交易", next: "refuse" }
+    ]
+  },
+  ending_safe: {
+    text: "【结局：沉默的夜班】\n\n你继续值夜班，平安无事。",
+    choices: []
+  },
+  ending_trade: {
+    text: "【结局：交易的代价】\n\n你说出了秘密。顾客笑了，你的记忆少了一块。",
+    choices: []
+  }
+};
+
+let state = { node: "start", sanity: 10 };
+const $ = id => document.getElementById(id);
+
+function save() { localStorage.setItem("nightstore", JSON.stringify(state)); }
+function load() {
+  const s = localStorage.getItem("nightstore");
+  if (!s) return null;
+  try { return JSON.parse(s); } catch { return null; }
+}
+
+function startGame() {
+  state = { node: "start", sanity: 10 };
+  $("menu").classList.add("hidden");
+  render();
+}
+
+function continueGame() {
+  const s = load();
+  if (!s || !story[s.node]) { alert("没有存档"); return; }
+  state = s;
+  $("menu").classList.add("hidden");
+  render();
+}
+
+function render() {
+  const node = story[state.node];
+  if (!node) { alert("剧情节点丢失，请重新开始"); startGame(); return; }
+  $("stats").textContent = "理智：" + state.sanity;
+  $("text").textContent = node.text;
+  const box = $("choices");
+  box.innerHTML = "";
+  if (!node.choices || node.choices.length === 0) {
+    const btn = document.createElement("button");
+    btn.textContent = "重新开始";
+    btn.onclick = startGame;
+    box.appendChild(btn);
+    return;
+  }
+  node.choices.forEach(c => {
+    const btn = document.createElement("button");
+    btn.textContent = c.text;
+    btn.onclick = () => choose(c);
+    box.appendChild(btn);
+  });
+}
+
+function choose(c) {
+  if (c.effect && typeof c.effect.sanity === "number") {
+    state.sanity += c.effect.sanity;
+  }
+  state.node = c.next;
+  save();
+  render();
+}
+
+const saved = load();
+if (!saved) $("contBtn").classList.add("hidden");
+</script>
+</body>
+</html>
