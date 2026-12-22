@@ -597,4 +597,223 @@
     }
 
     function applyEffects(effects) {
-      if (!effe
+      if (!effects) return;
+  for (const e of effects) {
+    if (e.type === "addItem" && !state.items.includes(e.id)) state.items.push(e.id);
+    if (e.type === "removeItem") state.items = state.items.filter(i => i !== e.id);
+    if (e.type === "addStat") state.stats[e.key] = (state.stats[e.key] || 0) + e.value;
+    if (e.type === "addFlag" && !state.flags.includes(e.key)) state.flags.push(e.key);
+    if (e.type === "setEnding") state.endingId = e.id;
+  }
+}
+
+function findEndingNode(endingId) {
+  const target = "end_" + endingId;
+  for (const d of Object.values(DIALOGUES)) {
+    if (d.nodes[target]) return d.nodes[target];
+  }
+  return null;
+}
+
+function render() {
+  const root = document.getElementById("root");
+
+  if (state.endingId) {
+    const node = findEndingNode(state.endingId);
+    const isBad = state.endingId.startsWith("bad_");
+    root.innerHTML = `
+      <div class="ending-screen ${isBad ? "ending-bad" : "ending-good"}">
+        <div class="ending-title">${isBad ? "坏结局" : "结局"}</div>
+        <div class="ending-text" id="ending-text"></div>
+        <button class="btn-primary" id="restart-btn">重新开始</button>
+      </div>
+    `;
+    root.querySelector("#ending-text").textContent = (node && node.text) || "……";
+    root.querySelector("#restart-btn").onclick = () => {
+      clearSave();
+      state = createInitialState();
+      render();
+    };
+    return;
+  }
+
+  if (!state.started) {
+    root.innerHTML = `
+      <div class="start-screen">
+        <div class="start-title">放学后的值日</div>
+        <div class="start-sub">都市怪谈 · 像素剧情冒险</div>
+        <button class="btn-primary" id="start-btn">开始游戏</button>
+      </div>
+    `;
+    root.querySelector("#start-btn").onclick = () => {
+      state.started = true;
+      save();
+      render();
+    };
+    return;
+  }
+
+  const cur = state.currentDialogue;
+  const dialogue = cur ? DIALOGUES[cur.id] : null;
+  const node = dialogue ? dialogue.nodes[cur.nodeId] : null;
+  const insight = state.stats.insight || 0;
+  const hiddenHotspots = !!cur;
+
+  let hotspotsHtml = "";
+  if (!hiddenHotspots) {
+    hotspotsHtml = SCENE.hotspots.map(h => {
+      const visited = state.visitedHotspots.includes(h.id);
+      return `<button class="hotspot ${visited ? "visited" : ""}" data-hid="${h.id}" style="left:${h.x}%;top:${h.y}%"><span class="hotspot-label">${h.label}</span></button>`;
+    }).join("");
+  }
+
+  let dialogueHtml = "";
+  if (node) {
+    const options = node.options
+      .map((opt, idx) => ({ opt, idx }))
+      .filter(({ opt }) => evaluateCondition(opt.condition, state));
+    dialogueHtml = `
+      <div class="dialogue-overlay">
+        <div class="dialogue-box">
+          <div class="dialogue-speaker">${node.speaker}</div>
+          <div class="dialogue-text">${node.text}</div>
+          <div class="dialogue-options">
+            ${options.map(({ opt, idx }) => `<button class="dialogue-option" data-opt="${idx}">${opt.text}</button>`).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  let inventoryHtml = "";
+  if (state.inventoryOpen) {
+    const list = ITEMS.filter(i => state.items.includes(i.id));
+    inventoryHtml = `
+      <div class="inventory-overlay" id="inv-overlay">
+        <div class="inventory-panel">
+          <div class="inventory-header">
+            <span>线索与物品</span>
+            <button class="inventory-close" id="inv-close">×</button>
+          </div>
+          <div class="inventory-list">
+            ${list.length === 0 ? `<div class="inventory-empty">还没有发现任何线索。</div>` : list.map(item => `
+              <div class="inventory-item">
+                <div class="inventory-item-name">${item.name}</div>
+                <div class="inventory-item-desc">${item.desc}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  root.innerHTML = `
+    <div class="app-root">
+      <div class="scene-view">
+        <div class="scene-bg">
+          <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a1a2e"/>
+                <stop offset="100%" stop-color="#0f0f1a"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="800" fill="url(#bg)"/>
+            <rect x="100" y="100" width="200" height="100" fill="#2a3a2a" stroke="#444" stroke-width="2"/>
+            <rect x="150" y="440" width="100" height="60" fill="#3a2a2a" stroke="#555" stroke-width="2"/>
+            <rect x="40" y="320" width="60" height="80" fill="#1a2a4a" stroke="#444" stroke-width="2"/>
+            <line x1="70" y1="320" x2="70" y2="400" stroke="#444" stroke-width="2"/>
+            <line x1="40" y1="360" x2="100" y2="360" stroke="#444" stroke-width="2"/>
+            <rect x="280" y="560" width="80" height="40" fill="#3a3a4a" stroke="#555" stroke-width="2"/>
+            <rect x="340" y="400" width="40" height="140" fill="#2a2a3a" stroke="#555" stroke-width="2"/>
+          </svg>
+        </div>
+        ${hotspotsHtml}
+      </div>
+      <div class="hud">
+        <div class="hud-stats"><span class="hud-stat">洞察 ${insight}</span></div>
+        <button class="hud-btn" id="inv-btn">线索 (${state.items.length})</button>
+      </div>
+      ${dialogueHtml}
+      ${inventoryHtml}
+    </div>
+  `;
+
+  root.querySelectorAll(".hotspot").forEach(btn => {
+    btn.onclick = () => {
+      const hid = btn.dataset.hid;
+      const h = SCENE.hotspots.find(x => x.id === hid);
+      if (!h) return;
+      if (!state.visitedHotspots.includes(hid)) state.visitedHotspots.push(hid);
+      state.currentDialogue = { id: h.dialogueId, nodeId: DIALOGUES[h.dialogueId].start };
+      save();
+      render();
+    };
+  });
+
+  const invBtn = root.querySelector("#inv-btn");
+  if (invBtn) {
+    invBtn.onclick = () => {
+      state.inventoryOpen = true;
+      render();
+    };
+  }
+
+  const invOverlay = root.querySelector("#inv-overlay");
+  if (invOverlay) {
+    invOverlay.onclick = (e) => {
+      if (e.target === invOverlay) {
+        state.inventoryOpen = false;
+        render();
+      }
+    };
+  }
+  const invClose = root.querySelector("#inv-close");
+  if (invClose) {
+    invClose.onclick = () => {
+      state.inventoryOpen = false;
+      render();
+    };
+  }
+
+  if (node) {
+    root.querySelectorAll(".dialogue-option").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.opt);
+        const opt = node.options[idx];
+        if (!opt) return;
+        applyEffects(opt.effects);
+
+        if (state.endingId) {
+          state.currentDialogue = null;
+          save();
+          render();
+          return;
+        }
+
+        if (opt.next === null) {
+          state.currentDialogue = null;
+          save();
+          render();
+          return;
+        }
+
+        state.currentDialogue = { id: cur.id, nodeId: opt.next };
+        save();
+        render();
+      };
+    });
+  }
+}
+
+(function init() {
+  const saved = load();
+  if (saved) {
+    state = { ...createInitialState(), ...saved, started: true, inventoryOpen: false };
+  }
+  render();
+})();
+</script>
+</body>
+</html>
